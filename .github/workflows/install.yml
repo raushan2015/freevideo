@@ -40,7 +40,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   installation:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name != 'pull_request' && vars.SERVIX_LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,7 +277,7 @@ jobs:
   linux:
     if: github.event_name == 'workflow_dispatch' && (inputs.release || inputs.stage)
     needs: [installation]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name != 'pull_request' && vars.SERVIX_LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -338,7 +338,7 @@ jobs:
     # Release assets use Releases storage, not the Actions artifact quota.
     if: github.event_name == 'workflow_dispatch' && inputs.release && github.repository == 'FlashML-org/FreeVideo' && github.ref == 'refs/heads/main'
     needs: [windows, macos, linux]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name != 'pull_request' && vars.SERVIX_LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     permissions:
       contents: write
@@ -371,7 +371,7 @@ jobs:
     # later publishes the same files from this run.
     if: github.event_name == 'workflow_dispatch' && inputs.stage
     needs: [windows, macos, linux]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name != 'pull_request' && vars.SERVIX_LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -406,7 +406,7 @@ jobs:
     # Publishing without rebuilding: the launchers of the stage run in promote_run, only if they are the tested files.
     if: github.event_name == 'workflow_dispatch' && inputs.promote_run != '' && github.repository == 'FlashML-org/FreeVideo' && github.ref == 'refs/heads/main'
     needs: [installation]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name != 'pull_request' && vars.SERVIX_LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     # Publishing waits for the release environment: that approval is the decision to release. The stage run's own
     # approval only signed a candidate for the release checks.
